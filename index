@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BestExchangeRus — Обменник</title>
+  <style>
+    :root{--accent:#1766a6;--muted:#6b7280;--bg:#f6f8fb;--card:#fff}
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#f3f6fb 0%,var(--bg) 100%);color:#0f1724}
+    .container{max-width:980px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;font-weight:700}
+    h1{margin:0;font-size:20px}
+    .card{background:var(--card);border-radius:12px;padding:20px;margin-top:20px;box-shadow:0 6px 18px rgba(11,22,40,0.06)}
+    .row{display:flex;gap:12px}
+    .col{flex:1}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    select,input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;font-size:15px}
+    .directions{display:flex;gap:10px;flex-wrap:wrap}
+    .dir{padding:10px 14px;border-radius:10px;border:1px solid #e6e9ef;cursor:pointer}
+    .dir.active{border-color:var(--accent);background:linear-gradient(180deg,#edf6ff,white)}
+    .small{font-size:13px;color:var(--muted)}
+    .summary{display:flex;gap:12px;align-items:center;margin-top:12px}
+    .summary .pill{background:#f8fafc;padding:12px 14px;border-radius:10px;border:1px solid #eef3fb}
+    .btn{background:var(--accent);color:#fff;padding:12px 16px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.secondary{background:#eef3fb;color:var(--accent)}
+    .muted{color:var(--muted)}
+    .flex{display:flex;gap:12px;align-items:center}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(5,11,25,0.45);display:flex;align-items:center;justify-content:center}
+    .modal{background:var(--card);padding:20px;border-radius:12px;max-width:560px;width:100%}
+    .modal h3{margin-top:0}
+    .copy{background:#f1f5f9;padding:8px 10px;border-radius:8px;border:1px dashed #dbeafe;display:inline-block}
+    footer{margin-top:26px;font-size:13px;color:var(--muted)}
+    @media (max-width:720px){.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">BestExchangeRus</div>
+      <div>
+        <h1>Обменник — PAYEER → КАРТА РФ (и другие направления)</h1>
+        <div class="small">Комиссия фиксированная: <strong>7%</strong></div>
+      </div>
+    </header>
+
+    <!-- Главная карточка с выбором направлений -->
+    <section class="card" id="home">
+      <h2>Выберите направление обмена</h2>
+      <div class="directions" id="directions">
+        <div class="dir active" data-from="Payeer" data-to="Карта РФ">PAYEER → КАРТА РФ</div>
+        <div class="dir" data-from="Payeer" data-to="QIWI">PAYEER → QIWI</div>
+        <div class="dir" data-from="Payeer" data-to="YooMoney">PAYEER → YooMoney</div>
+        <div class="dir" data-from="Payeer" data-to="WebMoney">PAYEER → WebMoney</div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <div class="small">Выбрано:</div>
+        <div id="chosen" style="font-weight:700">PAYEER → КАРТА РФ</div>
+        <button class="btn" id="proceed">Продолжить</button>
+      </div>
+
+      <div class="small" style="margin-top:10px">Примечание: из-за ограничений автоматических платежей — после оформления вы получите инструкцию для ручного перевода на Payeer-кошелёк <strong>P1135166414</strong>.</div>
+    </section>
+
+    <!-- Форма ввода реквизитов -->
+    <section class="card" id="formSection" style="display:none">
+      <h2 id="formTitle">PAYEER → КАРТА РФ</h2>
+
+      <div class="row">
+        <div class="col">
+          <label>Откуда</label>
+          <input type="text" id="from" readonly />
+        </div>
+        <div class="col">
+          <label>Куда</label>
+          <input type="text" id="to" readonly />
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <label>Выберите банк-получатель (карта РФ)</label>
+        <select id="bank">
+          <option value="Sberbank">Сбербанк</option>
+          <option value="Tinkoff">Тинькофф</option>
+          <option value="VTB">ВТБ</option>
+          <option value="Alfa">Альфа-Банк</option>
+          <option value="Gazprombank">Газпромбанк</option>
+          <option value="Other">Другой банк</option>
+        </select>
+      </div>
+
+      <div style="margin-top:14px" class="row">
+        <div class="col">
+          <label>Номер карты получателя</label>
+          <input id="cardNumber" placeholder="4444 4444 4444 4444" maxlength="19" />
+        </div>
+        <div class="col">
+          <label>Имя и фамилия получателя</label>
+          <input id="recipientName" placeholder="Иван Иванов" />
+        </div>
+      </div>
+
+      <div style="margin-top:14px" class="row">
+        <div class="col">
+          <label>Сумма (RUB)</label>
+          <input id="amount" type="number" min="10" step="0.01" placeholder="1000" />
+        </div>
+        <div class="col">
+          <label>Комиссия</label>
+          <input id="commission" readonly />
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="pill">К получению: <strong id="toReceive">0.00</strong> RUB</div>
+        <div class="pill">Комиссия 7%: <strong id="fee">0.00</strong> RUB</div>
+        <div style="margin-left:auto"><button class="btn" id="payBtn">Оплатить</button></div>
+      </div>
+
+      <div style="margin-top:12px" class="small muted">После нажатия «Оплатить» вы получите инструкцию для ручного перевода на Payeer-кошелёк. Автоматические переводы сейчас недоступны.</div>
+
+      <div style="margin-top:12px"><button class="btn secondary" id="back">Вернуться</button></div>
+    </section>
+
+    <footer>
+      <div>© BestExchangeRus — демонстрационная версия. Не отправляйте реальные деньги без проверки реквизитов.</div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно инструкции -->
+  <div id="modal" style="display:none" class="modal-backdrop">
+    <div class="modal">
+      <h3>Инструкция для ручного перевода</h3>
+      <p>Пожалуйста, переведите указанную сумму самостоятельно через приложение Payeer на кошелёк:</p>
+      <p class="copy" id="wallet">P1135166414</p> <button class="btn secondary" id="copyBtn" style="margin-left:10px">Копировать</button>
+
+      <h4 style="margin-top:12px">Данные получателя</h4>
+      <div id="summaryBlock" style="background:#fbfdff;padding:12px;border-radius:8px;border:1px solid #ecf6ff">
+        <!-- сюда подставим данные -->
+      </div>
+
+      <p class="small muted" style="margin-top:10px">Внимание: из-за изменений в системе платёжных провайдеров автоматическая обработка временно недоступна. После перевода нажмите кнопку «Я оплатил — ожидать поступления» и дождитесь подтверждения поступления на карту.</p>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn" id="paidBtn">Я оплатил — ожидать поступления</button>
+        <button class="btn secondary" id="cancelModal">Отмена</button>
+      </div>
+
+      <div id="waiting" style="display:none;margin-top:12px;padding:10px;background:#f8fff8;border-radius:8px;border:1px solid #dff3e6">Статус: ожидаем поступления — проверьте карту в течение 24 часов.</div>
+    </div>
+  </div>
+
+  <script>
+    // Простая логика страницы
+    const directions = document.querySelectorAll('.dir');
+    const chosen = document.getElementById('chosen');
+    const proceed = document.getElementById('proceed');
+    const home = document.getElementById('home');
+    const formSection = document.getElementById('formSection');
+    const fromInput = document.getElementById('from');
+    const toInput = document.getElementById('to');
+    const formTitle = document.getElementById('formTitle');
+    const amountInput = document.getElementById('amount');
+    const feeInput = document.getElementById('commission');
+    const toReceive = document.getElementById('toReceive');
+    const feeDisplay = document.getElementById('fee');
+    const payBtn = document.getElementById('payBtn');
+    const backBtn = document.getElementById('back');
+
+    let selected = {from:'Payeer', to:'Карта РФ'};
+    const COMMISSION_RATE = 0.07;
+
+    directions.forEach(d=>{
+      d.addEventListener('click',()=>{
+        directions.forEach(x=>x.classList.remove('active'));
+        d.classList.add('active');
+        selected.from = d.dataset.from;
+        selected.to = d.dataset.to;
+        chosen.textContent = `${selected.from} → ${selected.to}`;
+      });
+    });
+
+    proceed.addEventListener('click',()=>{
+      home.style.display='none';
+      formSection.style.display='block';
+      fromInput.value = selected.from;
+      toInput.value = selected.to;
+      formTitle.textContent = `${selected.from} → ${selected.to}`;
+      // reset
+      amountInput.value=''; feeInput.value=''; toReceive.textContent='0.00'; feeDisplay.textContent='0.00';
+    });
+
+    backBtn.addEventListener('click',()=>{
+      formSection.style.display='none';
+      home.style.display='block';
+    });
+
+    function formatNum(n){
+      return Number(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+    }
+
+    amountInput.addEventListener('input',()=>{
+      const val = parseFloat(amountInput.value);
+      if (!isFinite(val) || val<=0){ feeInput.value=''; toReceive.textContent='0.00'; feeDisplay.textContent='0.00'; return }
+      const fee = Math.round(val*COMMISSION_RATE*100)/100;
+      const receive = Math.round((val-fee)*100)/100;
+      feeInput.value = formatNum(fee)+' RUB';
+      feeDisplay.textContent = formatNum(fee);
+      toReceive.textContent = formatNum(receive);
+    });
+
+    // Валидация карты (простая) — допускаем цифры и пробелы
+    const cardNumber = document.getElementById('cardNumber');
+    cardNumber.addEventListener('input',()=>{
+      cardNumber.value = cardNumber.value.replace(/[^0-9 ]/g,'').replace(/(.{4})/g,'$1 ').trim();
+    });
+
+    // Модал
+    const modal = document.getElementById('modal');
+    const summaryBlock = document.getElementById('summaryBlock');
+    const walletEl = document.getElementById('wallet');
+    const copyBtn = document.getElementById('copyBtn');
+    const paidBtn = document.getElementById('paidBtn');
+    const cancelModal = document.getElementById('cancelModal');
+    const waiting = document.getElementById('waiting');
+
+    copyBtn.addEventListener('click',()=>{
+      navigator.clipboard && navigator.clipboard.writeText(walletEl.textContent).then(()=>{
+        copyBtn.textContent='Скопировано';
+        setTimeout(()=>copyBtn.textContent='Копировать',1500);
+      });
+    });
+
+    payBtn.addEventListener('click',()=>{
+      // простая валидация
+      const amount = parseFloat(amountInput.value);
+      const card = cardNumber.value.replace(/ /g,'');
+      const name = document.getElementById('recipientName').value.trim();
+      const bank = document.getElementById('bank').value;
+      if (!isFinite(amount) || amount<=0){alert('Введите корректную сумму'); return}
+      if (card.length<16){alert('Введите корректный номер карты (16 цифр)'); return}
+      if (name.length<3){alert('Введите имя и фамилию получателя'); return}
+
+      // Подготовим блок с данными
+      const fee = Math.round(amount*COMMISSION_RATE*100)/100;
+      const receive = Math.round((amount-fee)*100)/100;
+      summaryBlock.innerHTML = `
+        <div><strong>Сумма для перевода (на Payeer):</strong> ${formatNum(amount)} RUB</div>
+        <div style="margin-top:6px"><strong>Комиссия 7%:</strong> ${formatNum(fee)} RUB</div>
+        <div style="margin-top:6px"><strong>К получению на карту:</strong> ${formatNum(receive)} RUB</div>
+        <hr style="margin:8px 0;border:none;border-top:1px solid #eef5ff">
+        <div><strong>Номер карты получателя:</strong> ${cardNumber.value}</div>
+        <div><strong>Имя получателя:</strong> ${name}</div>
+        <div><strong>Банк:</strong> ${bank}</div>
+      `;
+
+      modal.style.display='flex';
+      waiting.style.display='none';
+      // focus copy button
+    });
+
+    cancelModal.addEventListener('click',()=>{ modal.style.display='none'; });
+
+    paidBtn.addEventListener('click',()=>{
+      // здесь просто показываем состояние ожидания — в статическом сайте мы не проводим проверок
+      waiting.style.display='block';
+      paidBtn.disabled = true;
+      paidBtn.textContent='Оплачено — ожидаем';
+    });
+
+    // Закрытие по клику вне модального окна
+    modal.addEventListener('click',(e)=>{ if (e.target===modal){ modal.style.display='none'; } });
+
+    // Предотвращение реального мошенничества: предупреждение
+    const footer = document.querySelector('footer');
+    const warn = document.createElement('div');
+    warn.className='small muted';
+    warn.style.marginTop='8px';
+    warn.textContent = 'Внимание: перед переводом всегда проверяйте реквизиты — это демонстрационная версия сайта.';
+    footer.appendChild(warn);
+  </script>
+</body>
+</html>
